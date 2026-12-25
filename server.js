@@ -9,7 +9,7 @@ http.createServer((req,res)=>{
     if(req.url==='/rooms'&&req.method==='GET') return send(res,{rooms:[...rooms.values()]});
     if(req.url==='/rooms'&&req.method==='POST'){
       const id=data.id||Math.random().toString(36).slice(2,10);
-      rooms.set(id,{id,name:data.name||'Public Room',host:data.host||'',ip:data.ip||req.socket.remoteAddress,port:data.port||7777,players:data.players||1,maxPlayers:8,map:data.map||'',mode:data.mode||'Hunt',updated:now});
+      rooms.set(id,{id,name:data.name||'Public Room',host:data.host||'',ip:data.ip||(req.headers['x-forwarded-for']||'').split(',')[0].trim()||req.socket.remoteAddress,port:data.port||7777,players:data.players||1,maxPlayers:8,map:data.map||'',mode:data.mode||'Hunt',updated:now});
       return send(res,{ok:true,id});
     }
     if(req.url==='/heartbeat'&&req.method==='POST'){
