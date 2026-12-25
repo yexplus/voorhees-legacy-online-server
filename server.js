@@ -5,7 +5,7 @@ http.createServer((req,res)=>{
   let body='';req.on('data',c=>body+=c);req.on('end',()=>{
     let data={};try{data=JSON.parse(body||'{}')}catch(e){}
     const now=Date.now();
-    for(const [id,r] of rooms) if(now-r.updated>30000) rooms.delete(id);
+    for(const [id,r] of rooms) if(now-r.updated>300000) rooms.delete(id);
     if(req.url==='/rooms'&&req.method==='GET') return send(res,{rooms:[...rooms.values()]});
     if(req.url==='/rooms'&&req.method==='POST'){
       const id=data.id||Math.random().toString(36).slice(2,10);
