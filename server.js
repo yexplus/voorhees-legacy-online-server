@@ -5,11 +5,14 @@ http.createServer((req,res)=>{
   let body='';req.on('data',c=>body+=c);req.on('end',()=>{
     let data={};try{data=JSON.parse(body||'{}')}catch(e){}
     const now=Date.now();
-    for(const [id,r] of rooms) if(now-r.updated>300000) rooms.delete(id);
+    for(const [id,r] of rooms) if(now-r.updated>30000) rooms.delete(id);
     if(req.url==='/rooms'&&req.method==='GET') return send(res,{rooms:[...rooms.values()]});
     if(req.url==='/rooms'&&req.method==='POST'){
       const id=data.id||Math.random().toString(36).slice(2,10);
-      rooms.set(id,{id,name:data.name||'Public Room',host:data.host||'',ip:data.ip||(req.headers['x-forwarded-for']||'').split(',')[0].trim()||req.socket.remoteAddress,port:data.port||7777,players:data.players||1,maxPlayers:8,map:data.map||'',mode:data.mode||'Hunt',updated:now});
+      const ip=data.ip||(req.headers['x-forwarded-for']||'').split(',')[0].trim()||req.socket.remoteAddress;
+      const port=data.port||7777;
+      for(const [oid,r] of rooms) if(oid!==id&&r.ip===ip&&r.port===port) rooms.delete(oid);
+      rooms.set(id,{id,name:data.name||'Public Room',host:data.host||'',ip,port,players:data.players||1,maxPlayers:8,map:data.map||'',mode:data.mode||'Hunt',updated:now});
       return send(res,{ok:true,id});
     }
     if(req.url==='/heartbeat'&&req.method==='POST'){
