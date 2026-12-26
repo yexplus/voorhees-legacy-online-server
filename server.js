@@ -12,7 +12,7 @@ http.createServer((req,res)=>{
       const ip=data.ip||(req.headers['x-forwarded-for']||'').split(',')[0].trim()||req.socket.remoteAddress;
       const port=data.port||7777;
       for(const [oid,r] of rooms) if(oid!==id&&r.ip===ip&&r.port===port) rooms.delete(oid);
-      rooms.set(id,{id,name:data.name||'Public Room',host:data.host||'',ip,port,players:data.players||1,maxPlayers:8,map:data.map||'',mode:data.mode||'Hunt',updated:now});
+      rooms.set(id,{id,name:data.name||'Public Room',host:data.host||'',ip,port,players:data.players||1,maxPlayers:8,map:data.map||'',mode:data.mode||'Hunt',machine:data.machine||'',updated:now});
       return send(res,{ok:true,id});
     }
     if(req.url==='/heartbeat'&&req.method==='POST'){
