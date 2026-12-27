@@ -9,14 +9,12 @@ http.createServer((req,res)=>{
     if(req.url==='/rooms'&&req.method==='GET') return send(res,{rooms:[...rooms.values()]});
     if(req.url==='/rooms'&&req.method==='POST'){
       const id=data.id||Math.random().toString(36).slice(2,10);
-      const ip=data.ip||(req.headers['x-forwarded-for']||'').split(',')[0].trim()||req.socket.remoteAddress;
-      const port=data.port||7777;
-      for(const [oid,r] of rooms) if(oid!==id&&r.ip===ip&&r.port===port) rooms.delete(oid);
-      rooms.set(id,{id,name:data.name||'Public Room',host:data.host||'',ip,port,players:data.players||1,maxPlayers:8,map:data.map||'',mode:data.mode||'Hunt',machine:data.machine||'',updated:now});
+      for(const [oid,r] of rooms) if(oid!==id&&r.ip===((data.ip||(req.headers['x-forwarded-for']||'').split(',')[0].trim()||req.socket.remoteAddress))&&r.port===(data.port||7777)) rooms.delete(oid);
+      rooms.set(id,{id,name:data.name||'Public Room',host:data.host||'',ip:data.ip||(req.headers['x-forwarded-for']||'').split(',')[0].trim()||req.socket.remoteAddress,port:data.port||7777,players:data.players||1,maxPlayers:data.maxPlayers||8,map:data.map||'',mode:data.mode||'Hunt',machine:data.machine||'',order:data.order||'',updated:now});
       return send(res,{ok:true,id});
     }
     if(req.url==='/heartbeat'&&req.method==='POST'){
-      const r=rooms.get(data.id); if(r){r.players=data.players||r.players;r.updated=now;}
+      const r=rooms.get(data.id); if(r){r.players=data.players||r.players;r.maxPlayers=data.maxPlayers||r.maxPlayers;r.updated=now;}
       return send(res,{ok:!!r});
     }
     send(res,{ok:true});
