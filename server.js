@@ -1,7 +1,11 @@
 const http=require('http');
 let rooms=new Map();
 function send(res,obj){res.writeHead(200,{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'});res.end(JSON.stringify(obj));}
-http.createServer((req,res)=>{
+
+const chat=[];let chatId=0;
+function handleChat(req,res){const url=new URL(req.url,'http://x');if(url.pathname!=='/chat')return false;const clean=(s,n)=>String(s||'').replace(/[\t\r\n]/g,' ').slice(0,n);if(req.method==='POST'){let body='';req.setEncoding('utf8');req.on('data',c=>{body+=c;if(body.length>1000)req.destroy();});req.on('end',()=>{const[from,name,...rest]=body.split('\t');const text=clean(rest.join(' '),120).trim();if(text)chat.push({id:++chatId,from:clean(from,32),name:clean(name,24),text,at:Date.now()});if(chat.length>30)chat.shift();res.end('ok');});return true;}const after=Number(url.searchParams.get('after'))||0;const recent=chat.filter(m=>m.id>after&&Date.now()-m.at<600000);res.writeHead(200,{'Content-Type':'text/plain; charset=utf-8'});res.end([chatId,...recent.map(m=>[m.id,m.from,m.name,m.text].join('\t'))].join('\n'));return true;}
+
+http.createServer((req,res)=>{if(handleChat(req,res))return;
   let body='';req.on('data',c=>body+=c);req.on('end',()=>{
     let data={};try{data=JSON.parse(body||'{}')}catch(e){}
     const now=Date.now();
